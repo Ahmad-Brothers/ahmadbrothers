@@ -4,8 +4,8 @@
    ============================================================ */
 
 :root {
-  --bg: #050505;
-  --bg-soft: #0a0a0a;
+  --bg: #000000;
+  --bg-soft: #070707;
   --surface: #101210;
   --border: rgba(148, 163, 184, 0.14);
   --text: #e8eef9;
@@ -23,6 +23,7 @@
 }
 
 html {
+  background: var(--bg);
   scroll-behavior: smooth;
   scroll-padding-top: 112px;
   /* Keep the gutter while the start animation locks scrolling, so the layout
@@ -132,7 +133,7 @@ html.loader-active body {
   height: 100%;
   border-radius: 50%;
   object-fit: cover;
-  background: #050505;
+  background: var(--bg);
   box-shadow:
     0 0 70px rgba(56, 189, 248, 0.22),
     inset 0 0 0 1px rgba(255, 255, 255, 0.08);
@@ -302,7 +303,7 @@ html.loader-active body {
   width: min(calc(100% - 40px), 1240px);
   margin: 12px auto 0;
   /* Translucent jet-black bar so the page can glow through it. */
-  background: rgba(5, 5, 5, 0.76);
+  background: rgba(0, 0, 0, 0.78);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
   border: 1px solid var(--border);
@@ -891,38 +892,24 @@ html.loader-active body {
     pointer-events: none;
   }
 
-  .hero-globe .globe-sphere,
-  .hero-globe .globe-orbit-ring {
+  /* Keep the globe as a soft backdrop on phones and tablets: no orbiting
+     links, ring or outline around it. */
+  .hero-globe .globe-sphere {
     opacity: 0.72;
   }
 
-  /* The map is a luminous backdrop here, so fade it behind the copy
-     while keeping the globe edge and service nodes readable. */
+  .hero-globe .globe-orbit-ring,
+  .hero-globe .globe-sphere::before {
+    display: none;
+  }
+
+  /* Fade the map behind the copy so the hero text stays readable. */
   .hero-globe .globe-canvas {
     opacity: 0.5;
   }
 
-  /* Keep only the glowing service nodes so the labels never sit
-     behind the hero copy. The links stay focusable and announced. */
-  .hero-globe .globe-link {
-    width: 26px;
-    height: 26px;
-    min-height: 0;
-    padding: 0;
-    gap: 0;
-    border-color: transparent;
-    background: transparent;
-    opacity: 0.85;
-    pointer-events: auto;
-  }
-
-  .hero-globe .globe-link::before {
-    width: 6px;
-    height: 6px;
-  }
-
-  .hero-globe .globe-link span,
-  .globe-link-arrow {
+  /* Hide the service links that orbit the globe on phones and tablets. */
+  .hero-globe .globe-links {
     display: none;
   }
 }
@@ -1442,13 +1429,37 @@ html.loader-active body {
   }
 }
 
-/* ---------- About: gears & chain ---------- */
-.about-section {
+/* ---------- About: family ventures ---------- */
+.page.about-section {
   position: relative;
   overflow: hidden;
-  padding: 48px 0 54px;
-  /* Same background as the page/header so the sticky nav blends in. */
+  padding: 64px 0 72px;
   background: transparent;
+}
+
+.about-section::before {
+  content: "";
+  position: absolute;
+  top: -200px;
+  left: 50%;
+  width: min(800px, 92vw);
+  height: 440px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(56, 189, 248, 0.11), transparent);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.about-section::after {
+  content: "";
+  position: absolute;
+  right: -140px;
+  bottom: -160px;
+  width: min(520px, 80vw);
+  height: 420px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(240, 171, 252, 0.07), transparent);
+  pointer-events: none;
 }
 
 .about-content {
@@ -1457,326 +1468,447 @@ html.loader-active body {
   max-width: 1080px;
 }
 
-.about-head {
-  max-width: 700px;
-  margin-bottom: 0;
-}
-
-.about-head h2 {
-  margin-top: 12px;
-}
-
-/* --- Stage: three interlocking gears --- */
-.gear-stage {
-  position: relative;
-  width: 100%;
-  max-width: 960px;
-  aspect-ratio: 1040 / 520;
-  margin: 36px auto 0;
-}
-
-/* --- Gears --- */
-.gear {
-  position: absolute;
-  z-index: 2;
-  aspect-ratio: 1 / 1;
-}
-
-/* Soft coloured halo that lifts each gear off the background. */
-.gear::before {
-  content: "";
-  position: absolute;
-  inset: 2%;
-  z-index: -1;
-  border-radius: 50%;
-  background: radial-gradient(circle at 50% 50%, rgba(56, 189, 248, 0.17), transparent 68%);
-  filter: blur(28px);
-  pointer-events: none;
-}
-
-.gear-large {
-  width: 36.54%;
-  left: 6.73%;
-  top: 16.35%;
-}
-
-.gear-small {
-  width: 28.85%;
-}
-
-.gear-mb {
-  left: 40%;
-  top: 4.81%;
-}
-
-.gear-oven {
-  left: 64.42%;
-  top: 35.58%;
-}
-
-.gear-mb::before {
-  background: radial-gradient(circle at 50% 50%, rgba(240, 171, 252, 0.15), transparent 68%);
-}
-
-.gear-oven::before {
-  background: radial-gradient(circle at 50% 50%, rgba(251, 191, 36, 0.13), transparent 68%);
-}
-
-.gear-art {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-  transform-origin: 50% 50%;
-  animation: gear-turn 72s linear infinite;
-  will-change: transform;
-}
-
-.gear-small .gear-art {
-  animation-duration: 56s;
-  animation-direction: reverse;
-}
-
-/* MB drives the oven gear, so both turn the same way at the same speed. */
-.gear-oven .gear-art {
-  animation-direction: normal;
-}
-
-@keyframes gear-turn {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-.gear-disc {
-  fill: url(#gear-face-big);
-}
-
-.gear-teeth {
-  fill: url(#gear-face-big);
-  stroke: url(#gear-edge-big);
-  stroke-width: 2.6;
-  stroke-linejoin: round;
-}
-
-.gear-small .gear-disc,
-.gear-small .gear-teeth {
-  fill: url(#gear-face-small);
-}
-
-.gear-small .gear-teeth {
-  stroke: url(#gear-edge-small);
-  stroke-width: 2.2;
-}
-
-.gear-oven .gear-disc,
-.gear-oven .gear-teeth {
-  fill: url(#gear-face-oven);
-}
-
-.gear-oven .gear-teeth {
-  stroke: url(#gear-edge-oven);
-}
-
-.gear-groove {
-  fill: none;
-  stroke: rgba(148, 163, 184, 0.14);
-  stroke-width: 1.5;
-}
-
-.gear-bolts circle {
-  fill: rgba(56, 189, 248, 0.55);
-  stroke: rgba(7, 13, 24, 0.9);
-  stroke-width: 2;
-}
-
-.gear-small .gear-bolts circle {
-  fill: rgba(240, 171, 252, 0.6);
-}
-
-.gear-oven .gear-bolts circle {
-  fill: rgba(251, 191, 36, 0.65);
-}
-
-.gear-face {
-  position: absolute;
-  inset: 9%;
-  display: grid;
-  place-items: center;
+/* --- Intro: centred statement --- */
+.about-intro {
+  max-width: 760px;
+  margin: 0 auto 36px;
   text-align: center;
 }
 
-/* Faint brand logo sitting behind the gear's copy */
-.gear-watermark-logo {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  opacity: 0.11;
-  filter: grayscale(1) contrast(1.2);
-  mix-blend-mode: screen;
-  transform: scale(1.04);
-  clip-path: circle(50% at 50% 50%);
-  pointer-events: none;
-  user-select: none;
+.about-intro h2 {
+  margin: 14px auto 16px;
+  font-size: clamp(34px, 4.4vw, 54px);
+  font-weight: 800;
+  line-height: 1.06;
+  letter-spacing: -2.2px;
 }
 
-/* Bakery logo artwork, kept behind a scrim so the copy stays readable. */
-.gear-watermark-wrap {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
+.about-intro-lead {
+  max-width: 540px;
+  margin: 0 auto;
+  color: var(--muted);
+  font-size: 16.5px;
+  line-height: 1.6;
+}
+
+/* --- Ventures bento --- */
+.ventures {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.venture {
+  --v-accent: var(--accent);
+  --v-accent-2: var(--accent-2);
+  --v-border: rgba(56, 189, 248, 0.28);
+  --v-glow: rgba(56, 189, 248, 0.15);
+  position: relative;
   overflow: hidden;
-  border-radius: 50%;
-  -webkit-mask-image: radial-gradient(circle at 50% 45%, #000 54%, rgba(0, 0, 0, 0.8) 70%, transparent 92%);
-  mask-image: radial-gradient(circle at 50% 45%, #000 54%, rgba(0, 0, 0, 0.8) 70%, transparent 92%);
-  pointer-events: none;
+  text-align: center;
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  background:
+    radial-gradient(120% 90% at 100% 0%, var(--v-glow), transparent 55%),
+    linear-gradient(160deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.012));
+  transition:
+    transform 0.35s cubic-bezier(0.22, 0.9, 0.3, 1.15),
+    border-color 0.35s ease,
+    box-shadow 0.35s ease;
 }
 
-.gear-watermark-oven {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 50% 0;
-  transform-origin: 50% 23%;
-  transform: scale(3.2);
-  opacity: 0.34;
-  filter: saturate(1.05) contrast(1.05);
-  pointer-events: none;
-  user-select: none;
+.venture:hover {
+  transform: translateY(-5px);
+  border-color: var(--v-border);
+  box-shadow:
+    0 26px 60px rgba(0, 0, 0, 0.4),
+    0 0 44px var(--v-glow);
 }
 
-.gear-oven .gear-face::before {
+.venture-software {
+  grid-column: 1 / -1;
+  padding: clamp(30px, 3.6vw, 46px) clamp(24px, 4vw, 56px);
+  text-align: center;
+}
+
+.venture-software .venture-copy {
+  max-width: 660px;
+  margin-inline: auto;
+}
+
+.venture-trade {
+  --v-accent: #f0abfc;
+  --v-accent-2: #a78bfa;
+  --v-border: rgba(240, 171, 252, 0.32);
+  --v-glow: rgba(240, 171, 252, 0.13);
+  display: flex;
+  flex-direction: column;
+  padding: clamp(22px, 2.4vw, 30px);
+}
+
+.venture-bakery {
+  --v-accent: #fbbf24;
+  --v-accent-2: #fb923c;
+  --v-border: rgba(251, 191, 36, 0.32);
+  --v-glow: rgba(251, 191, 36, 0.12);
+  display: flex;
+  flex-direction: column;
+  padding: clamp(22px, 2.4vw, 30px);
+}
+
+.venture-top {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.venture-index {
+  display: inline-grid;
+  place-items: center;
+  min-width: 30px;
+  height: 24px;
+  padding: 0 8px;
+  border: 1px solid var(--v-border);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--v-accent);
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+}
+
+.venture-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--v-accent);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.venture h3 {
+  margin: 16px 0 10px;
+  font-size: clamp(22px, 2.3vw, 28px);
+  font-weight: 800;
+  line-height: 1.14;
+  letter-spacing: -0.9px;
+}
+
+.venture-software h3 {
+  margin-top: 18px;
+  font-size: clamp(25px, 2.6vw, 33px);
+  letter-spacing: -1.2px;
+}
+
+.venture p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14.5px;
+  line-height: 1.65;
+}
+
+.venture-software p {
+  max-width: 560px;
+  margin-inline: auto;
+  font-size: 15px;
+}
+
+.venture-trade p,
+.venture-bakery p {
+  max-width: 400px;
+  margin: 0 auto 20px;
+}
+
+.venture-tags {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.venture-tags li {
+  padding: 4px 10px;
+  border: 1px solid rgba(56, 189, 248, 0.22);
+  border-radius: 8px;
+  background: rgba(56, 189, 248, 0.07);
+  color: #a5e8ff;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 10px;
+  letter-spacing: 0.04em;
+}
+
+.venture-cta {
+  margin-top: 24px;
+  padding: 11px 20px;
+  font-size: 13px;
+}
+
+.venture-foot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: auto;
+  padding-top: 16px;
+  border-top: 1px dashed var(--v-border);
+}
+
+.venture-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--v-accent);
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 9.5px;
+  font-weight: 500;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+
+.venture-meta::before {
   content: "";
+  width: 5px;
+  height: 5px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--v-accent);
+  box-shadow: 0 0 8px var(--v-accent);
+}
+
+/* --- Card showcase panels --- */
+.venture-showcase {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 12 / 5;
+  margin-bottom: 20px;
+  overflow: hidden;
+  border: 1px solid var(--v-border);
+  border-radius: 16px;
+}
+
+.venture-showcase-trade {
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(90% 120% at 22% 10%, rgba(240, 171, 252, 0.24), transparent 58%),
+    radial-gradient(90% 120% at 82% 95%, rgba(129, 140, 248, 0.22), transparent 58%),
+    linear-gradient(150deg, #1c1230, #0c0816);
+}
+
+.trade-mesh {
   position: absolute;
   inset: 0;
+  background-image:
+    linear-gradient(rgba(240, 171, 252, 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(240, 171, 252, 0.07) 1px, transparent 1px);
+  background-size: 26px 26px;
+  -webkit-mask-image: radial-gradient(circle at 50% 45%, #000 20%, transparent 78%);
+  mask-image: radial-gradient(circle at 50% 45%, #000 20%, transparent 78%);
+  pointer-events: none;
+}
+
+.trade-monogram {
+  position: relative;
   z-index: 1;
-  border-radius: 50%;
-  background: radial-gradient(circle at 50% 45%,
-      rgba(20, 14, 8, 0.8) 0%,
-      rgba(20, 14, 8, 0.66) 58%,
-      rgba(20, 14, 8, 0.3) 84%,
-      rgba(20, 14, 8, 0) 100%);
-  pointer-events: none;
-}
-
-.gear-monogram {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 94%;
+  width: min(46%, 200px);
   height: auto;
-  opacity: 0.16;
-  transform: translate(-50%, -50%);
-  filter: drop-shadow(0 12px 30px rgba(129, 140, 248, 0.3));
-  pointer-events: none;
-  user-select: none;
+  overflow: visible;
+  filter: drop-shadow(0 14px 26px rgba(240, 171, 252, 0.28));
 }
 
-.gear-monogram text {
-  fill: url(#mb-gradient);
+.trade-monogram text {
+  fill: url(#trade-monogram-gradient);
   stroke: none;
 }
 
-.gear-copy {
+.trade-route {
+  position: absolute;
+  right: 5%;
+  bottom: 8%;
+  z-index: 1;
+  width: 38%;
+  height: auto;
+  overflow: visible;
+  opacity: 0.9;
+}
+
+.trade-route path {
+  fill: none;
+  stroke: rgba(240, 171, 252, 0.55);
+  stroke-width: 1.5;
+  stroke-dasharray: 3 7;
+  stroke-linecap: round;
+  animation: trade-route-flow 9s linear infinite;
+}
+
+.trade-route circle {
+  fill: #f5d0fe;
+  stroke: rgba(20, 10, 34, 0.9);
+  stroke-width: 1.5;
+  filter: drop-shadow(0 0 5px rgba(240, 171, 252, 0.8));
+}
+
+@keyframes trade-route-flow {
+  to {
+    stroke-dashoffset: -80;
+  }
+}
+
+.venture-showcase-bakery {
+  background: #f6efe2;
+}
+
+.venture-showcase-bakery img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  transition: transform 0.6s cubic-bezier(0.22, 0.9, 0.3, 1);
+}
+
+.venture-bakery:hover .venture-showcase-bakery img {
+  transform: scale(1.045);
+}
+
+.venture-showcase-bakery::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 34px rgba(120, 68, 10, 0.16);
+  pointer-events: none;
+}
+
+/* --- Closing statement --- */
+.about-manifesto {
   position: relative;
-  z-index: 2;
-  width: 66%;
-}
-
-.gear-tag {
-  display: block;
-  color: var(--accent);
-  font-size: 9px;
-  font-weight: 800;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-}
-
-.gear-small .gear-tag {
-  color: #f0abfc;
-  font-size: 8px;
-  letter-spacing: 0.12em;
-}
-
-.gear-oven .gear-tag {
-  color: #fbbf24;
-}
-
-.gear-copy h3 {
-  margin: 8px 0 10px;
-  font-size: clamp(17px, 1.55vw, 21px);
-  font-weight: 800;
-  line-height: 1.14;
-  letter-spacing: -0.8px;
-}
-
-.gear-small .gear-copy h3 {
-  margin: 5px 0 7px;
-  font-size: clamp(13.5px, 1.1vw, 16px);
-  letter-spacing: -0.4px;
-}
-
-.gear-copy p {
-  margin: 0;
-  color: #b9c6d8;
-  font-size: clamp(10px, 0.78vw, 11.5px);
-  line-height: 1.55;
-}
-
-.gear-small .gear-copy p {
-  color: #b3a9c9;
-  font-size: clamp(9px, 0.68vw, 10px);
-  line-height: 1.5;
-}
-
-.gear-oven .gear-copy p {
-  color: #ddc7a4;
-}
-
-.gear-btn {
-  margin-top: 16px;
-  padding: 10px 18px;
-  font-size: 12.5px;
-}
-
-.gear-meta {
-  display: block;
-  margin-top: 8px;
-  padding-top: 7px;
-  border-top: 1px dashed rgba(240, 171, 252, 0.25);
-  color: #cbb6dd;
-  font-size: 8px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-
-.gear-oven .gear-meta {
-  border-top-color: rgba(251, 191, 36, 0.28);
-  color: #eccb8c;
-}
-
-.about-note {
-  max-width: 660px;
-  margin: 10px auto 0;
-  color: #cbd5e1;
-  font-size: 13.5px;
+  max-width: 840px;
+  margin: 36px auto 0;
+  padding: 30px 32px 28px;
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  background:
+    radial-gradient(90% 140% at 50% 0%, rgba(129, 140, 248, 0.12), transparent 60%),
+    linear-gradient(160deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.012));
   text-align: center;
 }
 
-.about-note em {
-  color: var(--accent-2);
+.about-manifesto::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 15%;
+  right: 15%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(103, 232, 249, 0.7), rgba(240, 171, 252, 0.7), transparent);
+}
+
+.about-manifesto p {
+  margin: 12px auto 0;
+  color: #cbd5e1;
+  font-size: 15.5px;
+  line-height: 1.75;
+}
+
+.about-manifesto em {
+  color: #c4b5fd;
   font-style: normal;
   font-weight: 700;
 }
 
+/* --- About responsive --- */
+@media (max-width: 899px) {
+  .page.about-section {
+    padding: 56px 0 64px;
+  }
+}
+
+@media (max-width: 780px) {
+  .about-intro {
+    margin-bottom: 28px;
+  }
+
+  .ventures {
+    grid-template-columns: 1fr;
+  }
+
+  .venture-showcase {
+    margin-bottom: 18px;
+  }
+
+  .about-manifesto {
+    margin-top: 28px;
+    padding: 24px 22px;
+  }
+}
+
+@media (max-width: 520px) {
+  .page.about-section {
+    padding: 44px 0 52px;
+  }
+
+  .about-intro h2 {
+    font-size: clamp(30px, 8.6vw, 40px);
+    letter-spacing: -1.5px;
+  }
+
+  .about-intro-lead {
+    font-size: 15px;
+  }
+
+  .venture {
+    border-radius: 20px;
+  }
+
+  .venture-software {
+    padding: 22px;
+  }
+
+  .venture-trade,
+  .venture-bakery {
+    padding: 18px;
+  }
+
+  .venture h3 {
+    font-size: 21px;
+  }
+
+  .venture-software h3 {
+    font-size: 23px;
+  }
+
+  .venture p,
+  .venture-software p {
+    font-size: 13.5px;
+  }
+
+  .venture-showcase {
+    border-radius: 13px;
+  }
+
+  .trade-route {
+    right: 4%;
+    bottom: 6%;
+    width: 44%;
+  }
+
+  .about-manifesto p {
+    font-size: 14px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .gear-art {
+  .trade-route path {
     animation: none;
   }
 }
@@ -2227,65 +2359,6 @@ html.loader-active body {
   }
 }
 
-@media (max-width: 899px) {
-  .about-section {
-    padding: 48px 0 52px;
-  }
-
-  .gear-stage {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    aspect-ratio: auto;
-    max-width: 520px;
-    margin: 28px auto 0;
-    padding: 0;
-  }
-
-  .gear {
-    position: relative;
-    left: auto;
-    top: auto;
-  }
-
-  .gear-large {
-    width: min(84vw, 380px);
-  }
-
-  .gear-small {
-    width: min(64vw, 292px);
-    margin-top: -4.2%;
-  }
-
-  .gear-copy {
-    width: 70%;
-  }
-
-  .gear-copy h3 {
-    margin: 6px 0 8px;
-    font-size: clamp(15px, 4vw, 20px);
-  }
-
-  .gear-copy p {
-    font-size: clamp(9.5px, 2.5vw, 11.5px);
-    line-height: 1.5;
-  }
-
-  .gear-small .gear-copy h3 {
-    font-size: clamp(13px, 3.4vw, 16px);
-  }
-
-  .gear-small .gear-copy p {
-    font-size: clamp(9px, 2.2vw, 10.5px);
-  }
-
-  .gear-btn {
-    margin-top: 12px;
-    padding: 9px 16px;
-    font-size: 12px;
-  }
-}
-
 @media (max-width: 860px) {
   /* Keep the sticky header as a transparent full-width shell and let the
      inner bar do the shrinking, so the mobile menu keeps its full width. */
@@ -2304,7 +2377,7 @@ html.loader-active body {
     margin-inline: auto;
     border: 1px solid var(--border);
     border-radius: 20px;
-    background: rgba(5, 5, 5, 0.92);
+    background: rgba(0, 0, 0, 0.94);
     pointer-events: auto;
     transition: width 0.35s cubic-bezier(0.22, 0.9, 0.3, 1);
   }

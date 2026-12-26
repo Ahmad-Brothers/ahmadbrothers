@@ -9,6 +9,8 @@ const createGlobeRenderer = (canvas) => {
   const land = Array.isArray(window.GLOBE_LAND) ? window.GLOBE_LAND : [];
   const TILT = (16 * Math.PI) / 180;
   const DEG = Math.PI / 180;
+  /* On phones/tablets the globe is a soft backdrop, so skip its rim outline. */
+  const compactQuery = window.matchMedia("(max-width: 899.98px)");
 
   let width = 0;
   let height = 0;
@@ -278,6 +280,8 @@ const createGlobeRenderer = (canvas) => {
     ctx.fillRect(cx - radius, cy - radius, radius * 2, radius * 2);
 
     ctx.restore();
+
+    if (compactQuery.matches) return;
 
     // Glowing outer rim.
     ctx.beginPath();
